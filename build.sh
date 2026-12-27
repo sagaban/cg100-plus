@@ -6,7 +6,7 @@
 # the compiler's path). lib needs gint-cu's page-table miss handler (lib/codemap.c); any other gint is refused.
 set -e
 TC=${CG_TOOLCHAIN:-${CG100_TOOLCHAIN:-$HOME/.local/share/cg100-toolchain}}
-[ -x "$TC/bin/fxsdk" ] || { echo "build.sh: no toolchain in $TC. Get it with tools/get-toolchain.sh (Linux x86_64)," >&2
+[ -x "$TC/bin/fxsdk" ] || { echo "build.sh: no toolchain in $TC. Get it with tools/get-toolchain.sh (Linux x86_64, macOS)," >&2
   echo "or point CG_TOOLCHAIN at one (docs/DEVELOPING.md)." >&2; exit 1; }
 TC=$(cd "$TC" && pwd -P)
 export PATH=$TC/bin:$PATH

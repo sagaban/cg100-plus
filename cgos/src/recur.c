@@ -24,6 +24,7 @@
 #include "catalog.h"
 #include "x_eqx.h"
 #include <gint/display.h>
+#undef DOMAIN      /* (macOS: a name of its math.h) */
 
 extern bopti_image_t img_recur_tabs, img_recur_execute;
 

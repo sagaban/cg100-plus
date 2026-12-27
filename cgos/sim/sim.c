@@ -29,13 +29,19 @@
 static jmp_buf restart;
 extern int sim_os_lang;
 extern int os_cur_app;
+/* this program's own path, into d (macOS has no /proc) */
+#ifdef __APPLE__
+#include <mach-o/dyld.h>
+static void own_path(char *d, int size) { uint32_t n = (uint32_t)size; if(_NSGetExecutablePath(d, &n)) d[0] = 0; }
+#else
+static void own_path(char *d, int size) { ssize_t n = readlink("/proc/self/exe", d, (size_t)size - 1); d[n > 0 ? n : 0] = 0; }
+#endif
 /* V200LANGTEXT: where this program is: the languages' files (tools/langpack.py) lie beside it, SIM_LANGDIR: elsewhere */
 char const *sim_own_dir(void)
 {
     static char d[400];
     if(!d[0]) {
-        ssize_t n = readlink("/proc/self/exe", d, sizeof d - 1);
-        d[n > 0 ? n : 0] = 0;
+        own_path(d, sizeof d);
         char *s = strrchr(d, '/');
         if(s) *s = 0;
     }
@@ -2119,7 +2125,9 @@ void sim_show_leave(void const *mark, int size)
     if(show_play == -2) a[n++] = "PLAY";
     for(int i = ki; i < nkeys && n < 1199; i++) a[n++] = (char *)keys[i];
     fflush(stderr);
-    execv("/proc/self/exe", a);
+    char self[1024];
+    own_path(self, sizeof self);
+    execv(self, a);
     exit(4);
 }
 bool sim_show_mark(void *mark, int size)

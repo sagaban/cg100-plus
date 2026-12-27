@@ -71,7 +71,11 @@ static int log_tail(char *out, int size, int lines) { return cu_log_tail(out, si
 //--- the simulator's: plain RAM (kept over its RESTART key), a small log ring ---
 static area_t sim_area[2];
 static area_t *area(void) { return sim_area; }
+#ifdef __APPLE__      /* (the simulator on macOS: Apple's linker has them by other names) */
+extern char __executable_start __asm("segment$start$__TEXT"), __data_start __asm("segment$start$__DATA");
+#else
 extern char __executable_start, __data_start;
+#endif
 static bool is_fixed(char const *s) { return s >= &__executable_start && s < &__data_start; }
 static char const cg_build_id[] = "CGBUILD:sim";
 static char const *cg_os_version(void) { return "02.20.0000"; }

@@ -3,6 +3,7 @@
 #   ./build.sh [extra gcc flags, e.g. -fsanitize=address,undefined]
 set -e
 cd "$(dirname "$0")"
+[ "$(uname -s)" != Darwin ] || export PATH="$PWD/mac/bin:$PATH" CCACHE_COMPILERTYPE=clang      # (macOS: gcc is mac/bin/gcc, which says what it does)
 SRC=../src
 O=${SIM_OUT:-build}      # V200CRASH: another folder for a special build (SIM_OUT=build-hunt); SIM_LINK: more to link (tests/crashhunt.py)
 mkdir -p "$O"

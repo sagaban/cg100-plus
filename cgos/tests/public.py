@@ -12,7 +12,7 @@ the others need: those are "skipped", never "passed".
     public.py worse FILE...           the names of the suites that are below public.txt
     public.py update FILE... [-- suite...]    writes the results into public.txt
     public.py touched [BASE]          runs the suites whose own test files changed, and says what public.txt should have"""
-import glob, json, os, re, shutil, signal, subprocess, sys, tempfile
+import glob, json, os, re, shutil, signal, site, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, HERE)
@@ -71,7 +71,8 @@ def copy(to):
 
 
 def python_path():
-    """SymPy, if this python has none but the PC does (CG_VENV)"""
+    """SymPy, if this python has none but the PC does (CG_VENV); what pip installed for this user only, which the empty home folder hides"""
+    if sys.platform == 'darwin' and site.ENABLE_USER_SITE and os.path.isdir(site.getusersitepackages()): return site.getusersitepackages()
     if subprocess.run([sys.executable, '-c', 'import sympy'], capture_output=True).returncode == 0: return ''
     d = glob.glob(os.path.join(os.environ.get('CG_VENV', os.path.expanduser('~/dev/cg100/venv')), 'lib/python3*/site-packages/sympy'))
     return os.path.dirname(d[0]) if d else ''
@@ -86,6 +87,7 @@ def suites_in(tests, names, tmp):
     env.update(HOME=tmp + '/home', TMPDIR=tmp + '/t', SCORE_OUT='out-public', SIM_VANILLA='1', SIM_RAD='1', SIM_LOWER='0', HOST_NO_COUNTER='1', PYTHONPATH=python_path(),
                CG100_OS=os.path.join(tests, '../sim/build/standin.bin'), SUITE_TIMEOUT=os.environ.get('SUITE_TIMEOUT', '1500'),
                CG_QUICK_JOBS=os.environ.get('CG_QUICK_JOBS') or str(os.cpu_count()))
+    if sys.platform == 'darwin': env['PATH'] = os.path.join(tests, '../sim/mac/bin') + ':' + env['PATH']
     subprocess.run([sys.executable, HERE + '/../sim/standin.py', env['CG100_OS']], check=True)        # (the base's checkout may not have it yet)
     if not os.path.lexists(tests + '/sim'): os.symlink('../sim/build', tests + '/sim')
     here = [n for n in names if os.path.exists('%s/%s.py' % (tests, n))]

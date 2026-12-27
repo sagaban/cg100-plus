@@ -23,7 +23,7 @@ Keep the root clean: a report goes to `docs/reports/REPORT-NAME.md`, its picture
 
 ## Set up and build
 
-    tools/get-toolchain.sh          # compiler + fxSDK (prebuilt, Linux x86_64, checked) and gint-cu (from source)
+    tools/get-toolchain.sh          # compiler + fxSDK (prebuilt, Linux x86_64, checked; macOS: from source) and gint-cu (from source)
     ./build.sh cgos                 # -> cgos/CGOS.g3a
     cgos/sim/build.sh               # PC simulator -> cgos/sim/build/sim (plain gcc)
 

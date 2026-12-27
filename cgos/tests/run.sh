@@ -16,6 +16,7 @@ REF=${CG_REF:-$HOME/dev/cg100/emu/ref}
 [ -e ref ] || [ -L ref ] || ln -s "$REF" ref
 [ -e sim ] || [ -L sim ] || ln -s ../sim/build sim
 mkdir -p out
+[ "$(uname -s)" != Darwin ] || export PATH="$PWD/../sim/mac/bin:$PATH"
 case "$1" in
 --touched) KIND=touched; python3 groups.py why $2 > out/why.txt; PICK=$(python3 groups.py pick $2); cat out/why.txt ;;
 "") KIND=full; PICK=$(python3 groups.py split $(cut -d' ' -f1 baseline.txt)) ;;

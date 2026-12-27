@@ -29,6 +29,20 @@ installed: a rebuild after an edit then takes seconds.
 [gint-cu](https://github.com/PointOfPressure/gint-cu) checkout, at the commit `tools/get-toolchain.sh` names,
 `./cu-build.sh <toolchain prefix>`. Point `CG_TOOLCHAIN` at the prefix. The base refuses any other gint.
 
+**macOS** (Apple silicon; Homebrew and Xcode's command line tools). The commands are the same as on Linux:
+
+    brew install cmake libpng libusb ncurses xz sevenzip python
+    python3 -m venv ~/cg100-venv && . ~/cg100-venv/bin/activate      # (Xcode's own python3, 3.9, is too old for some suites)
+    pip install Pillow numpy sympy
+    tools/get-toolchain.sh          # no prebuilt one: it compiles binutils, GCC, the C library and the fxSDK, once
+    ./build.sh cgos
+    cgos/sim/build.sh
+    cgos/tests/run.sh --public
+
+A build of the toolchain that stopped goes on where it was when the script is run again; its logs are in `~/.local/share/cg100-toolchain-build/`.
+The simulator is built with Apple's clang; `cgos/sim/mac/` has what glibc and GNU's linker have and macOS hasn't. There is no instruction counter
+(`SIM_COST` says 0 instructions), so speed is measured on Linux, and `latetest.py` (Linux x86_64) and `v200crashtest.py` (`--wrap=malloc`) can't run. A full `tests/run.sh` needs `flock`.
+
 **With giac** (for calculators with 15 MB storage): in a
 [khicas-cg100](https://github.com/PointOfPressure/khicas-cg100) checkout next to this one, with the toolchain at
 `./toolchain` (a symlink is fine), `make VARIANT=light core`. Then `./build.sh cgos` here also makes `cgos/CGGIAC.CGP`,

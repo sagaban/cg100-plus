@@ -1,0 +1,28 @@
+#!/bin/bash
+# macOS: the simulator (build.sh) and the suites' harnesses are compiled with "gcc" and "cc", which are Apple's clang there. build.sh, run.sh and
+# public.py put this folder first in PATH, and this makes clang behave as gcc 13 on the PC:
+#   the headers glibc has and macOS hasn't (..); a missing prototype or an attribute it doesn't know is no error; memset & co. are no macros;
+#   a weak function that is in no file is NULL (dynamic_lookup); no fused multiply-add (other last digits than x86-64);
+#   no .dSYM folder when it compiles and links at once (-g0);
+#   --wrap=F, which Apple's linker hasn't: with SIM_WRAP_TEXT every file but the one that defines F calls it by the name __wrap_F, and the
+#   linker gives F a second name, __real_F. (Not for the C library's own functions: crashhunt.py's malloc.)
+here=$(cd "$(dirname "$0")/.." && pwd)
+a=() f=() compile= wrap= src=
+for x; do
+    case $x in
+    -Wl,--wrap=*) x=${x#*=}; a+=("-Wl,-alias,_$x,___real_$x"); continue ;;
+    -rdynamic) x=-Wl,-export_dynamic ;;
+    -c) compile=1 ;;
+    -DSIM_WRAP_TEXT) wrap=1 ;;
+    *.c) src=${x##*/} ;;
+    esac
+    a+=("$x")
+done
+if [ -n "$compile" ]; then
+    if [ -n "$wrap" ]; then
+        [ "$src" = osfont.c ] || f+=(-Dos_text=__wrap_os_text)
+        [ "$src" = math2d.c ] || f+=(-Dm2_draw=__wrap_m2_draw -Dm2_draw_color=__wrap_m2_draw_color)
+    fi
+else f+=(-g0 -Wl,-undefined,dynamic_lookup); fi
+exec /usr/bin/clang -I"$here" -D_XOPEN_SOURCE=600 -D_DARWIN_C_SOURCE -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -ffp-contract=off "${a[@]}" "${f[@]}" \
+    -Wno-implicit-function-declaration -Wno-unknown-attributes -Wno-unknown-warning-option -Wno-unused-command-line-argument

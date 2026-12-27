@@ -14,5 +14,5 @@ target=$(echo "$name" | tr 'A-Z' 'a-z')
 sed -e "s/project(Hello /project($name /" -e "s/TARGET hello/TARGET $target/" \
     -e "s/\"Hello.g3a\"/\"$name.g3a\"/" -e "s/NAME \"Hello\"/NAME \"$name\"/" \
     -e '/^# The smallest/d' hello/CMakeLists.txt > "$dir/CMakeLists.txt"
-sed -i "s/ui_frame(\"Hello\")/ui_frame(\"$name\")/" "$dir/src/main.c"
+sed -i.bak "s/ui_frame(\"Hello\")/ui_frame(\"$name\")/" "$dir/src/main.c" && rm "$dir/src/main.c.bak"      # (GNU and BSD sed)
 echo "Made $dir/. Build: ./build.sh $dir    Icons: $dir/assets/icon-*.png (92 x 64)"

@@ -7,7 +7,7 @@ Output of each: out/<suite>.txt. out/cpu.txt gets a line for each: suite, CPU se
 everything it started), seconds by the clock. Each has a temporary folder of its own, TMPDIR, deleted after it; what it left in
 there itself is written to out/<suite>.left and score.py fails it for that (tests/scratch.py is how a suite leaves nothing). CG_TESTED_DIR/suites.json remembers
 the seconds by the clock for the next run's order."""
-import atexit, ctypes, json, os, runpy, shutil, signal, subprocess, sys, tempfile, threading, time
+import atexit, ctypes, json, multiprocessing, os, runpy, shutil, signal, subprocess, sys, tempfile, threading, time
 from concurrent.futures import ThreadPoolExecutor
 OUT = os.environ.get('SCORE_OUT', 'out')
 LIMIT = float(os.environ.get('SUITE_TIMEOUT') or 5400)
@@ -65,7 +65,7 @@ def main(a):
     TOP = tempfile.mkdtemp(prefix='cg100-run-')
     atexit.register(shutil.rmtree, TOP, True)
     for s in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP): signal.signal(s, stopped)
-    ctypes.CDLL(None).prctl(1, signal.SIGTERM)                    # (whoever started this is stopped or killed: so is this)
+    if sys.platform == 'linux': ctypes.CDLL(None).prctl(1, signal.SIGTERM)                    # (whoever started this is stopped or killed: so is this)
     jobs = int(os.environ.get('CG_HEAVY_JOBS') or 8)
     if a[:1] == ['-j']: jobs, a = int(a[1]), a[2:]
     k = a.index('--') if '--' in a else len(a)
@@ -108,5 +108,6 @@ if __name__ == '__main__':
     if sys.argv[1:2] == ['--suite']:
         sys.argv = sys.argv[2:]
         sys.path[0] = os.path.dirname(os.path.abspath(sys.argv[0]))
+        if sys.platform == 'darwin': multiprocessing.set_start_method('fork')       # (as on Linux: the suites have no __main__ guard)
         patient(); runpy.run_path(sys.argv[0], run_name='__main__')
     else: main(sys.argv[1:])
