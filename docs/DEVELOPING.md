@@ -60,6 +60,13 @@ addresses of their own and get pages of the heap there, all at the start (`lib/c
 `tests/latecodetest.py` runs the parts in the emulated calculator with a strict model of its caches; `tests/latecalltest.py` checks where every call in the
 built add-in goes: run it after a change to the link. `tests/partsmeasure.py` prints the sizes, the free heap and the opening times.
 
+## The simulator in a window
+
+    cgos/sim/build.sh
+    python3 cgos/sim/window.py      # the screen and the keypad, in the browser; Ctrl-C ends it
+
+Click the keys or type. Without `CG100_OS` it draws with the stand-in, our own fonts. "Copy the keys" gives the command for the screen that is there.
+
 ## The simulator's OS image
 
 The simulator (`cgos/sim/build.sh`, then `cgos/sim/build/sim`) draws with Casio's own fonts, read from the
